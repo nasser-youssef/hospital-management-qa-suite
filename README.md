@@ -1,5 +1,7 @@
 # Hospital management QA suite: Bahmni
 
+![Python](https://img.shields.io/badge/Python-0D1117?style=flat-square&logo=python&logoColor=00E5FF) ![Selenium](https://img.shields.io/badge/Selenium_WebDriver-0D1117?style=flat-square&logo=selenium&logoColor=00E5FF) ![pytest](https://img.shields.io/badge/pytest-0D1117?style=flat-square&logo=pytest&logoColor=00E5FF) ![tests](https://img.shields.io/badge/tests-17%2F17_passed-0D1117?style=flat-square&logoColor=00E5FF) ![target](https://img.shields.io/badge/target-live_Bahmni_demo-0D1117?style=flat-square)
+
 A Selenium and pytest suite that runs against a **real, live hospital information system**: the public Bahmni demo. Not a mock, not a recorded script.
 
 - Target: `https://demo.mybahmni.org` (the demo redirects to `https://demo.standard.mybahmni.in`, Bahmni's standard distribution)
