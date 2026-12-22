@@ -1,30 +1,32 @@
-# Test cases - hospital management system
+# Test cases
 
-24 cases. Preconditions name the role, because access control is half of what this system does.
+Executed means the case is automated in `tests/` and passed on 22 December 2026 against the live demo. Designed means written but deliberately not run against the shared demo.
 
-| ID | Module | Title | Role | Steps | Expected | P |
-| --- | --- | --- | --- | --- | --- | --- |
-| HM-01 | Registration | Register a new patient | Receptionist | Fill the mandatory fields, save | Patient created, national id unique, record opens | H |
-| HM-02 | Registration | Mandatory field missing | Receptionist | Save with the national id empty | Field-level error, nothing saved | H |
-| HM-03 | Registration | Duplicate patient | Receptionist | Register the same national id twice | Warning shown, second record blocked or merged by rule | H |
-| HM-04 | Registration | Search by partial name | Receptionist | Search the first three letters of a surname | All matching patients listed | M |
-| HM-05 | Registration | Search by phone | Receptionist | Search a phone number with spaces and without | Same patient found both ways | M |
-| HM-06 | Appointments | Book an available slot | Receptionist | Pick a doctor, date and free slot, save | Appointment created, slot removed from availability | H |
-| HM-07 | Appointments | Double booking | Receptionist | Book the same doctor slot twice in two sessions | Second attempt refused | H |
-| HM-08 | Appointments | Reschedule | Receptionist | Move an appointment to another slot | Old slot freed, new slot taken, patient notified | H |
-| HM-09 | Appointments | Cancel | Receptionist | Cancel an appointment | Status cancelled, slot freed, audit line written | M |
-| HM-10 | Appointments | Past date | Receptionist | Try to book yesterday | Refused with a clear message | M |
-| HM-11 | Schedules | Doctor leave | Administrator | Mark a doctor on leave for a day with bookings | Existing appointments listed for action, no new slot offered | H |
-| HM-12 | Schedules | Slot generation across DST | Administrator | Generate slots for the changeover day | Slots start and end at the intended local time, no duplicate hour | M |
-| HM-13 | Records | Record a visit | Doctor | Open the appointment, add notes, diagnosis, prescription, save | Record saved against the right patient and appointment | H |
-| HM-14 | Records | Record read by another doctor | Doctor | Open a patient treated by a colleague | Record visible per the sharing rule, nothing else | H |
-| HM-15 | Records | Attachment upload | Doctor | Attach a PDF to a visit | File stored, opens, size limit enforced | M |
-| HM-16 | Records | Concurrent edit | Doctor | Two sessions edit the same record | Second save warns about the newer version, no silent overwrite | H |
-| HM-17 | Billing | Invoice from a visit | Billing | Generate an invoice from a completed visit | Lines match the services recorded, totals correct | H |
-| HM-18 | Billing | Insurance share | Billing | Apply an insurance plan with a percentage cover | Patient share and insurer share add to the total | H |
-| HM-19 | Billing | Partial payment | Billing | Pay part of an invoice | Balance correct, status partially paid | H |
-| HM-20 | Billing | Refund | Billing | Refund a paid invoice | Refund recorded, status updated, audit line written | M |
-| HM-21 | Access | Receptionist opens clinical notes | Receptionist | Navigate directly to a record URL | Access denied, attempt logged | H |
-| HM-22 | Access | Nurse cannot bill | Nurse | Open the billing module | Module not offered and the URL refused | H |
-| HM-23 | Access | Deactivated user | Administrator | Deactivate a user with an open session | Session ends, next action refused | H |
-| HM-24 | Reports | Daily appointment report | Administrator | Run the report for today | Counts match the appointments in the system for that day | M |
+| ID | Area | Case | Type | Status |
+| --- | --- | --- | --- | --- |
+| HM-TC-01 | Login | Login page shows username, password and the Login button | Positive | Executed |
+| HM-TC-02 | Login | Wrong password does not reach the location step | Negative | Executed |
+| HM-TC-03 | Login | Every configured login location is offered in the dropdown | Positive | Executed |
+| HM-TC-04 | Login | Valid credentials reach the dashboard | Positive | Executed |
+| HM-TC-05 | Login | An account without a provider record cannot finish login | Negative | Executed |
+| HM-TC-06 | Dashboard | The expected module tiles are present | Positive | Executed |
+| HM-TC-07 | Dashboard | Every tile points at a module URL | Positive | Executed |
+| HM-TC-08 | Dashboard | The Registration tile opens the registration app | Positive | Executed |
+| HM-TC-09 | Registration | The search tab exposes ID, name and phone fields | Positive | Executed |
+| HM-TC-10 | Registration | An unknown identifier returns no patient rows | Negative | Executed |
+| HM-TC-11 | Registration | The Create New control is present and enabled | Positive | Executed |
+| HM-TC-12 | Registration | The create-patient route falls back to search (HM-02) | Known issue | Executed |
+| HM-TC-13 | Reports | The report list loads with run controls | Positive | Executed |
+| HM-TC-14 | Reports | Output formats include CSV and PDF | Positive | Executed |
+| HM-TC-15 | Administration | The admin dashboard shows its support tools | Positive | Executed |
+| HM-TC-16 | Bed management | The admission board shows its columns | Positive | Executed |
+| HM-TC-17 | Bed management | The patient lookup box exists | Positive | Executed |
+| HM-TC-18 | Registration | Create a patient with valid demographics and find it by identifier | Positive | Designed |
+| HM-TC-19 | Registration | Creating a patient with an empty required field is blocked | Negative | Designed |
+| HM-TC-20 | Clinical | Start a consultation from the Clinical module and record vitals | Positive | Designed |
+| HM-TC-21 | Orders | Place a lab order and see it in the orders list | Positive | Designed |
+| HM-TC-22 | Operation theatre | Open the OT scheduling board and read the day's list | Positive | Designed |
+| HM-TC-23 | Appointments | Book an appointment slot and find it in the schedule | Positive | Designed |
+| HM-TC-24 | Documents | Upload a patient document and confirm it is listed | Positive | Designed |
+
+17 executed, 17 passed, 0 failed. 7 designed and not run, each because it writes clinical or patient data into a shared public demo.

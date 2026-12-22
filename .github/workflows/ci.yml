@@ -1,0 +1,35 @@
+name: bahmni-qa
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+jobs:
+  login:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Login flows against the live demo
+        run: pytest tests/test_login.py -q
+
+  journeys:
+    runs-on: ubuntu-latest
+    needs: login
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Module journeys against the live demo
+        run: |
+          pytest tests/test_dashboard.py tests/test_registration.py \
+                 tests/test_reports.py tests/test_admin.py \
+                 tests/test_bed_management.py -q

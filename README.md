@@ -1,21 +1,62 @@
-# Hospital management system - QA suite
+# Hospital management QA suite: Bahmni
 
-Manual test design for a hospital management system: patient registration, appointments, doctor schedules, medical records, billing and role-based access.
+A Selenium and pytest suite that runs against a **real, live hospital information system**: the public Bahmni demo. Not a mock, not a recorded script.
 
-## What is in here
+- Target: `https://demo.mybahmni.org` (the demo redirects to `https://demo.standard.mybahmni.in`, Bahmni's standard distribution)
+- Demo account: `superman` / `Admin123` (public demo credentials, published by the Bahmni project)
+- Login location used by the suite: `OPD-1`
+- Last full run: 22 December 2026, from this machine, against the live demo
 
-| File | Contents |
-| --- | --- |
-| [test-plan.md](test-plan.md) | Scope, environment, approach, risks, entry and exit criteria |
-| [test-cases.md](test-cases.md) | 24 test cases across registration, appointments, records, billing and access control |
-| [defect-log.md](defect-log.md) | Defect log, with the fields every entry must carry |
+## What the suite covers
 
-## How to use it
+Bahmni is a hospital system built on OpenMRS. The suite walks the parts a QA engineer would own on day one:
 
-The cases are written against the modules a hospital system always has, with the exact field names left to the build under test. Execution is per release: run the smoke checklist first, then the cases for the modules that changed, then the full regression.
+| Area | What is asserted | Tests |
+| --- | --- | --- |
+| Login | the form renders, a wrong password is rejected, every configured login location is offered, a valid login reaches the dashboard, an account without a provider record is refused | 5 |
+| Dashboard | the module tiles exist, each one points at a real module URL, the Registration tile opens the registration app | 3 |
+| Registration | the three patient lookup fields exist, an unknown identifier returns no patient rows, the create-patient control is present, the create route falls back to search (documented in `defect-log.md`) | 4 |
+| Reports | the report list loads with run controls, the output formats include CSV and PDF | 2 |
+| Administration | the admin dashboard shows its support tools (CSV upload, CSV export, audit log, order sets, beds) | 1 |
+| Bed management | the admission board shows its columns, the patient lookup box exists | 2 |
 
-Priority order follows clinical risk, not screen order: a wrong patient record or a wrong invoice outranks a cosmetic issue every time.
+**17 tests, 17 executed, 17 passed.** Two runs, because the demo is sticky about repeated logins from one browser: `tests/test_login.py` gets a fresh browser per test (5 passed in 59.81s), the journey tests share one logged-in browser (12 passed in 97.59s).
 
-## Notes
+## Structure
 
-Medical data is personal data. Test data in this suite is fictional, and no real patient record is ever copied into a test case, a screenshot or a defect report.
+```
+pages/            page objects, one per module
+  base_page.py            waits, clicks, text reads
+  login_page.py           credentials plus the mandatory login-location step
+  dashboard_page.py       module tiles
+  registration_page.py    patient search and the create control
+  reports_page.py         report list and run controls
+  admin_page.py           admin tools
+  bed_management_page.py  admission board
+tests/
+  conftest.py             driver, login and dashboard fixtures
+  test_login.py           authentication
+  test_dashboard.py       module launch pad
+  test_registration.py    patient search
+  test_reports.py         reporting
+  test_admin.py           administration
+  test_bed_management.py  bed board
+```
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+pytest tests/test_login.py -q
+pytest tests/test_dashboard.py tests/test_registration.py tests/test_reports.py \
+       tests/test_admin.py tests/test_bed_management.py -q
+```
+
+Override the target or the account with environment variables: `BAHMNI_URL`, `BAHMNI_USER`, `BAHMNI_PASS`, `BAHMNI_LOCATION`.
+
+## What this suite does not claim
+
+- **Patient creation is not exercised.** The demo's create-patient route (`registration/index.html#/create`) falls back to `#/search` for both the `OPD-1` and `Registration Desk` login locations, so the suite asserts the control exists instead of driving the form. See `defect-log.md`, HM-02.
+- **No clinical writes.** Orders, operation theatre, radiology upload and appointment scheduling are listed in `test-cases.md` as designed, not executed: they create real records in a shared demo, and the suite does not touch them.
+- **The demo resets.** Bahmni's public demo is rebuilt periodically, so a run weeks later can differ from the numbers above. The date of the run is part of the result.
+- **No invented numbers.** Everything in this README comes from a run on this machine on the date shown.

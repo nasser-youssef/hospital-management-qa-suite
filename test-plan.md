@@ -1,48 +1,27 @@
-# Test plan - hospital management system
+# Test plan: Bahmni hospital management demo
 
-## 1. Objective
+## Objective
+Verify that the core hospital workflows a new user meets first, sign in, choose a location, reach a module, find a patient, read a report, work in the admission board, are present and behave as expected on the public Bahmni demo.
 
-Confirm that staff can register a patient, book and move an appointment, record a visit, bill it and see the right data in the right role, without losing or mixing up a patient record.
+## Scope
+In scope: authentication, login location, module dashboard, patient search, report listing, administration tools, bed management board.
+Out of scope: clinical data entry (orders, diagnoses, operation theatre, radiology), billing, appointment scheduling, integrations (AtomFeed), performance and security testing.
 
-## 2. Scope
+## Target
+- URL: https://demo.mybahmni.org (redirects to https://demo.standard.mybahmni.in)
+- Account: superman / Admin123, public demo credentials
+- Login location: OPD-1
 
-In scope:
+## Approach
+- Selenium WebDriver with Chrome headless, pytest, one page object per module.
+- Positive journeys share one logged-in browser because the demo gets sticky about repeated logins; negative authentication cases get a fresh browser each.
+- Assertions are on user-visible state: URL, field presence, row counts, text on the page.
 
-- Patient registration and search, including duplicate detection
-- Appointment booking, rescheduling, cancellation and waiting list
-- Doctor schedules and slot availability
-- Medical records: visit notes, diagnoses, prescriptions, attachments
-- Billing: invoices, payments, insurance share, refunds
-- Access control: receptionist, nurse, doctor, lab, billing, administrator
-- Reports: daily appointments, revenue, outstanding invoices
+## Entry and exit criteria
+Entry: the demo responds and the demo account signs in.
+Exit: every automated case executed, failures analysed, defects written up in `defect-log.md`.
 
-Out of scope: clinical decision support, integrations with external labs and insurers, medical device interfaces, performance under load.
-
-## 3. Environment
-
-- Environments: staging with anonymised data, plus a training environment for destructive cases
-- Browsers: Chrome and Edge, desktop
-- Roles: one test account per role, so a permission case never depends on a shared login
-- Data: fictional patients with clearly fake names and identifiers
-
-## 4. Approach
-
-Risk-based and role-based. Each module is tested once per role that can reach it, because in this kind of system the dangerous defect is usually a permission one: the right screen showing the wrong patient's data.
-
-Every case that touches a record checks the database as well as the screen, so a save that silently fails is caught.
-
-## 5. Entry and exit criteria
-
-Entry: build deployed to staging, test accounts for every role active, appointment slots seeded.
-
-Exit: all cases executed, no open critical defect in records or billing, every role checked against its permission matrix.
-
-## 6. Risks
-
-- Test data drift: appointments and invoices created by other testers change availability mid-run.
-- Time zones and daylight saving affect slot generation and invoice dates.
-- Seeded roles may not match the real permission matrix; the matrix in the build is the source of truth and any mismatch is logged as a defect.
-
-## 7. Deliverables
-
-`test-cases.md`, `defect-log.md`, a per-release execution summary in the release ticket.
+## Risks
+- Shared public demo: data changes under the suite, and the demo is rebuilt periodically.
+- Cloudflare or maintenance windows can make the demo unreachable; that is an environment failure, not a product failure, and is reported as such.
+- Bahmni is an Angular application with hash routing; page objects target stable element ids where they exist and visible text where they do not.
